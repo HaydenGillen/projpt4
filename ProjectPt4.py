@@ -1,6 +1,8 @@
 import sys
 import pymysql
 from getpass import getpass
+from StoreOperations import *
+from CustomerMember import *
 
 
 ####################
@@ -31,6 +33,15 @@ EUDS_OPTIONS = {
 	1: "Update",
 	2: "Delete",
 	3: "Search",
+}
+
+EUDS_OPTIONS_FOR_CUSTOMER_MEMBER = {
+	0: "Create customer",
+	1: "Enter member",
+	2: "Update Member",
+	3: "Delete Customer/Member",
+	4: "Search Customer/Member",
+    
 }
 
 IRS_OPTIONS = {
@@ -67,26 +78,31 @@ def main():
 			if choice == 0:
 				choice = get_user_choice(INFO_PROCESSING_OPTIONS)
 				if choice == 0:
+					# store info
 					choice = get_user_choice(EUDS_OPTIONS)
 					if choice == 0:
-						enter_store_info()
+						enter_store_info(conn)
 					elif choice == 1:
-						update_store_info()
+						update_store_info(conn)
 					elif choice == 2:
-						delete_store_info()
+						delete_store_info(conn)
 					elif choice == 3:
-						search_store_info()
-				if choice == 1:
-					choice = get_user_choice(EUDS_OPTIONS)
+						search_store_info(conn)
+				elif choice == 1:
+					# member/customer info
+					choice = get_user_choice(EUDS_OPTIONS_FOR_CUSTOMER_MEMBER)
 					if choice == 0:
-						enter_customer_member_info()
+						create_customer(conn)
 					elif choice == 1:
-						update_customer_member_info()
+						enter_member_info(conn)
 					elif choice == 2:
-						delete_customer_member_info()
+						update_member_info(conn)
 					elif choice == 3:
-						search_customer_member_info()
+						delete_customer_member_info(conn)
+					elif choice == 4:
+						search_customer_member_info(conn)
 				elif choice == 2:
+					#staff
 					choice = get_user_choice(EUDS_OPTIONS)
 					if choice == 0:
 						enter_staff_info()
@@ -100,6 +116,7 @@ def main():
 			elif choice == 1:
 				choice = get_user_choice(INVENTORY_OPTIONS)
 				if choice == 0:
+					# products
 					choice = get_user_choice(EUDS_OPTIONS)
 					if choice == 0:
 						enter_product_info()
@@ -110,6 +127,7 @@ def main():
 					elif choice == 3:
 						search_product_info()
 				elif choice == 1:
+					# discounts
 					choice = get_user_choice(EUDS_OPTIONS)
 					if choice == 0:
 						enter_discount_info()
@@ -120,6 +138,7 @@ def main():
 					elif choice == 3:
 						search_discount_info()
 				elif choice == 2:
+					# inventory
 					choice = get_user_choice(IRS_OPTIONS)
 					if choice == 0:
 						increase_inventory()
@@ -130,9 +149,15 @@ def main():
 					
 			elif choice == 2:
 				choice = get_user_choice(BILL_TRANSACT_OPTIONS)
-			
+				if choice == 0:
+					gen_rewards_for_member()
+				elif choice == 1:
+					gen_rewards_for_employee()
+				elif choice == 2;
+					record_transact5ion()
+					
 			elif choice == 3:
-				
+				#still working on this
 
 	finally:
 		conn.close()
@@ -164,71 +189,6 @@ def create_connection():
 		conn = None
 
 	return conn
-
-
-####################
-# USER INPUT HELPERS
-####################
-
-def get_user_choice(options):
-	""" 
-	Gets the operation the user wants to perform 
-	Returns:
-		choice: the number corresponding to the operation
-	"""
-	choice = -1
-	min_choice = min(options.keys())
-	max_choice = max(options.keys())
-
-	print("\nWhat operation would you like to perform?")
-	for key, value in options.items():
-		print(f"  {key}. {value}")
-		
-	while choice < min_choice or choice > max_choice:
-		choice = prompt_for_int(f"Enter the number between {min_choice} and {max_choice} corresponding to your choice: ")
-
-	return choice
-
-
-def prompt_for_string(prompt):
-	""" 
-	Reads a string from the user 
-	Returns:
-		the string entered
-	"""
-	return input(prompt).strip()
-
-
-def prompt_for_int(prompt):
-	""" 
-	Reads an int from the user 
-	Returns:
-		the int entered
-	"""
-	value = None
-	while value is None:
-		try:
-			value = int(input(prompt))
-		except ValueError:
-			print("Please enter an int.")
-
-	return value
-
-
-def prompt_for_float(prompt):
-	""" 
-	Reads a float from the user 
-	Returns:
-		the float entered
-	"""
-	value = None
-	while value is None:
-		try:
-			value = float(input(prompt))
-		except ValueError:
-			print("Please enter a float.")
-	return value
-
 
 ##############
 # OPERATIONS #
@@ -307,7 +267,6 @@ def add_employee(conn):
 		conn.commit()
 		print(f"\nEmployee added successfully.")
 
-	pass
 
 
 def add_album(conn):
@@ -322,29 +281,6 @@ def add_album(conn):
 #####
 # new stuff for the project
 #####
-def enter_store_info():
-	print("enter store")
-
-def update_store_info():
-	print("update store")    
-    
-def delete_store_info():
-	print("delete store")
-	
-def search_store_info():
-	print("search store")
-	
-def enter_customer_member_info():
-	print("enter customer")
-    
-def update_customer_member_info():
-	print("update customer")
-	
-def delete_customer_member_info():
-	print("delete customer")
-	
-def search_customer_member_info():
-	print("search customer")
 	
 def enter_staff_info():
 	print("enter staff")
