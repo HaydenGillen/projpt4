@@ -153,11 +153,12 @@ def main():
 					gen_rewards_for_member()
 				elif choice == 1:
 					gen_rewards_for_employee()
-				elif choice == 2;
-					record_transact5ion()
-					
+				elif choice == 2:
+					record_transaction()
+			
 			elif choice == 3:
 				#still working on this
+				pass
 
 	finally:
 		conn.close()
