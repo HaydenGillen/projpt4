@@ -67,7 +67,7 @@ REPORTS_OPTIONS = {
 	1: "Total sales by month",
 	2: "Total sales by year",
 	3: "inventory of X at every store",
-	4: "inventory of every prodect at X store",
+	4: "inventory of every product at store X",
 	5: "Customer purchase amount for a given time period",
 }
 QUIT = 100
@@ -176,17 +176,17 @@ def main():
 				choice = get_user_choice(REPORTS_OPTIONS)
 				# reports
 				if choice == 0:
-					sale_by_day()
+					sale_by_day(conn)
 				elif choice == 1:
-					sale_by_month()
+					sale_by_month(conn)
 				elif choice == 2:
-					sale_by_year()
+					sale_by_year(conn)
 				elif choice == 3:
-					inventory_at_all_store()
+					inventory_at_all_stores(conn)
 				elif choice == 4:
-					all_inventory_at_store()
+					all_inventory_at_store(conn)
 				elif choice == 5:
-					customer_purchases_total()
+					customer_purchases_total(conn)
 
 	finally:
 		conn.close()
@@ -203,8 +203,8 @@ def create_connection():
 	Returns:
 		conn: Connection object (or None if unsuccessful)
 	"""
-	username = "" #prompt_for_string("Username: ")
-	password = "" #getpass("Password: ")
+	username = "root" #prompt_for_string("Username: ")
+	password = "D0gCat1Grilli0n33" #getpass("Password: ")
 
 	try:
 		conn = pymysql.connect(
