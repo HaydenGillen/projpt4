@@ -3,6 +3,12 @@ import pymysql
 from getpass import getpass
 from StoreOperations import *
 from CustomerMember import *
+from Staff import *
+from Product import *
+from Discount import *
+from Inventory import *
+from Transaction import *
+from Reports import *
 
 
 ####################
@@ -54,6 +60,15 @@ BILL_TRANSACT_OPTIONS = {
 	0: "generate rewards notice for member",
 	1: "generate rewards checks for employee",
 	2: "make transaction and calculate total",
+}
+
+REPORTS_OPTIONS = {
+	0: "Total sales by day",
+	1: "Total sales by month",
+	2: "Total sales by year",
+	3: "inventory of X at every store",
+	4: "inventory of every prodect at X store",
+	5: "Customer purchase amount for a given time period",
 }
 QUIT = 100
 DATABASE = 'MuskieCo'
@@ -149,6 +164,7 @@ def main():
 					
 			elif choice == 2:
 				choice = get_user_choice(BILL_TRANSACT_OPTIONS)
+				# billing and transaction options
 				if choice == 0:
 					gen_rewards_for_member()
 				elif choice == 1:
@@ -157,8 +173,20 @@ def main():
 					record_transaction()
 			
 			elif choice == 3:
-				#still working on this
-				pass
+				choice = get_user_choice(REPORTS_OPTIONS)
+				# reports
+				if choice == 0:
+					sale_by_day()
+				elif choice == 1:
+					sale_by_month()
+				elif choice == 2:
+					sale_by_year()
+				elif choice == 3:
+					inventory_at_all_store()
+				elif choice == 4:
+					all_inventory_at_store()
+				elif choice == 5:
+					customer_purchases_total()
 
 	finally:
 		conn.close()
@@ -190,153 +218,6 @@ def create_connection():
 		conn = None
 
 	return conn
-
-##############
-# OPERATIONS #
-##############
-
-def print_table(conn):
-	"""
-	Prints all contents of a selected table
-	Params:
-		conn: Connection object
-	"""
-	try:
-		with conn.cursor() as cur:
-			cur.execute("SHOW TABLES;")
-			tables = cur.fetchall() #fetchone() can be done as well
-			
-			i = 0
-			for row in tables:
-				print(f"{i}. {row[0]}")
-				i += 1
-            
-			# avoid sql injection
-			table_num = prompt_for_int("Which table number? ")
-			table_name = tables[table_num][0]
-			sql_select_all = f"SELECT * FROM `{table_name}`;"
-			cur.execute(sql_select_all)
-			
-			row = cur.fetchone()
-			while row is not None:
-				print(row)
-				row = cur.fetchone()
-
-	except pymysql.MySQLError as e:
-		print("could not read table: ", e)
-	pass
-
-	
-def add_employee(conn):
-	""" 
-	Handles all logic to add an employee to the database
-	Params:
-		conn: Connection object
-	"""
-	try:
-		print("\nPlease enter the following information about the employee.")
-		new_tuple = (
-			prompt_for_int("Employee ID: "),
-			prompt_for_string("Last name: "),
-			prompt_for_string("First name: "),
-			prompt_for_string("Title: "),
-			prompt_for_int("Supervisor's Employee ID: "),
-			prompt_for_string("Birth date: "),
-			prompt_for_string("Hire date: "),
-			prompt_for_string("Address: "),
-			prompt_for_string("City: "),
-			prompt_for_string("State: "),
-			prompt_for_string("Country: "),
-			prompt_for_string("Postal code: "),
-			prompt_for_string("Phone: "),
-			prompt_for_string("Fax: "),
-			prompt_for_string("Email: ")
-		)
-		conn.begin()
-		with conn.cursor() as cur:
-			sql_insert_emp = """
-				INSERT INTO Employee
-				VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
-				"""
-			lines_affected = cur.execute(sql_insert_emp, new_tuple)
-			if lines_affected != 1:
-				raise ValueError("Adding one tuple to Employee did not affect one row...")
-	except (pymysql.MySQLError, ValueError) as e:
-		conn.rollback()
-		print(f"\nCould not add employee (rolled back): {e}")
-	else:
-		conn.commit()
-		print(f"\nEmployee added successfully.")
-
-
-
-def add_album(conn):
-	""" 
-	Handles all logic to add a new album to the database,
-	including its corresponding tracks
-	Params:
-		conn: Connection object
-	"""
-	pass
-
-#####
-# new stuff for the project
-#####
-	
-def enter_staff_info():
-	print("enter staff")
-	
-def update_staff_info():
-	print("update staff")
-	
-def delete_staff_info():
-	print("delete staff")
-	
-def search_staff_info():
-	print("search staff")   
-	
-def enter_product_info():
-	print("enter product")
-
-def update_product_info():
-	print("update product")
-	
-def delete_product_info():
-	print("delete product")
-	
-def search_product_info():
-	print("search product")
-	
-def enter_discount_info():
-	print("enter discount")
-
-def update_discount_info():
-	print("update discount")
-	
-def delete_discount_info():
-	print("delete discount")
-	
-def search_discount_info():
-	print("search discount")
-	
-def increase_inventory():
-	print("increase inventory")
-	
-def remove_inventory():
-	print("remove inventory")
-	
-def search_inventory():
-	print("search inventory")
-	
-def generate_reward_member():
-	print("generate reward member")
-	
-def generate_reward_employee():
-	print("generate reward employee")
-	
-def create_transaction():
-	print("create transaction")
-	
 
 
 if __name__ == "__main__":
