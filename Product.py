@@ -41,7 +41,7 @@ def enter_product_info(conn):
 			)
 
 			sql_insert_merchandise = """
-				INSERT INTO Merchandise (StoreID, MerchProductID, Quantity, BuyPrice, SellPrice)
+				INSERT INTO Merchandise (StoreID, ProductID, QuantityInStock, BuyPrice, SellPrice)
 				VALUES (%s, %s, %s, %s, %s);
 				"""
 			line_affected = cur.execute(sql_insert_merchandise, new_tuple)

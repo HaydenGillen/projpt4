@@ -134,43 +134,43 @@ def main():
 					# products
 					choice = get_user_choice(EUDS_OPTIONS)
 					if choice == 0:
-						enter_product_info()
+						enter_product_info(conn)
 					elif choice == 1:
-						update_product_info()
+						update_product_info(conn)
 					elif choice == 2:
-						delete_product_info()
+						delete_product_info(conn)
 					elif choice == 3:
-						search_product_info()
+						search_product_info(conn)
 				elif choice == 1:
 					# discounts
 					choice = get_user_choice(EUDS_OPTIONS)
 					if choice == 0:
-						enter_discount_info()
+						enter_discount_info(conn)
 					elif choice == 1:
-						update_discount_info()
+						update_discount_info(conn)
 					elif choice == 2:
-						delete_discount_info()
+						delete_discount_info(conn)
 					elif choice == 3:
-						search_discount_info()
+						search_discount_info(conn)
 				elif choice == 2:
 					# inventory
 					choice = get_user_choice(IRS_OPTIONS)
 					if choice == 0:
-						increase_inventory()
+						increase_inventory(conn)
 					elif choice == 1:
-						remove_inventory()
+						remove_inventory(conn)
 					elif choice == 2:
-						search_inventory()
+						search_inventory(conn)
 					
 			elif choice == 2:
 				choice = get_user_choice(BILL_TRANSACT_OPTIONS)
 				# billing and transaction options
 				if choice == 0:
-					gen_rewards_for_member()
+					generate_reward_member(conn)
 				elif choice == 1:
-					gen_rewards_for_employee()
+					generate_reward_employee(conn)
 				elif choice == 2:
-					record_transaction()
+					make_transaction(conn)
 			
 			elif choice == 3:
 				choice = get_user_choice(REPORTS_OPTIONS)
@@ -204,7 +204,7 @@ def create_connection():
 		conn: Connection object (or None if unsuccessful)
 	"""
 	username = "root" #prompt_for_string("Username: ")
-	password = "D0gCat1Grilli0n33" #getpass("Password: ")
+	password = "" #getpass("Password: ")
 
 	try:
 		conn = pymysql.connect(
