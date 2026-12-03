@@ -10,6 +10,11 @@ Each function may take user input, then uses the connection to run the SQL state
 Each function also uses a try except statement to handle errors and rollback.
 
 Contributions:
+
 Hayden
 - CLI navigation
 - store operations, member/customer info, reports
+  
+Ian
+- Product, discount, and inventory management functions.
+- Implemented member and employee reward systems and transaction processing.
