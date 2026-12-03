@@ -12,7 +12,7 @@ def enter_store_info(conn):
 	try:
 		print("\nPlease enter the following information about the store.")
 		new_tuple = (
-			prompt_for_int("Phone Number: "),
+			prompt_for_string("Phone Number: "),
 			prompt_for_string("Store Address: "),
 		)
 		conn.begin()
