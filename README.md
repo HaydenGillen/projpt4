@@ -18,3 +18,7 @@ Hayden
 Ian
 - Product, discount, and inventory management functions.
 - Implemented member and employee reward systems and transaction processing.
+
+Owen
+- Member Information and Searching product information
+- Comments and clean up
