@@ -120,13 +120,13 @@ def main():
 					#staff
 					choice = get_user_choice(EUDS_OPTIONS)
 					if choice == 0:
-						enter_staff_info()
+						enter_staff_info(conn)
 					elif choice == 1:
-						update_staff_info()
+						update_staff_info(conn)
 					elif choice == 2:
-						delete_staff_info()
+						delete_staff_info(conn)
 					elif choice == 3:
-						search_staff_info()
+						search_staff_info(conn)
 				
 			elif choice == 1:
 				choice = get_user_choice(INVENTORY_OPTIONS)
@@ -204,7 +204,7 @@ def create_connection():
 		conn: Connection object (or None if unsuccessful)
 	"""
 	username = "root" #prompt_for_string("Username: ")
-	password = "" #getpass("Password: ")
+	password = "D0gCat1Grilli0n33" #getpass("Password: ")
 
 	try:
 		conn = pymysql.connect(

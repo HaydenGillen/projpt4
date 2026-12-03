@@ -85,7 +85,7 @@ def delete_staff_info(conn):
 		conn.begin()
 		with conn.cursor() as cur:
 			sql_delete_emp = """
-				DELETE FROM Staff
+				UPDATE Staff SET isActive = 0
 				WHERE StaffID=%s;
 				"""
 			line_affected = cur.execute(sql_delete_emp, (staff_id,))
