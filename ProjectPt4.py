@@ -204,7 +204,7 @@ def create_connection():
 		conn: Connection object (or None if unsuccessful)
 	"""
 	username = "root" #prompt_for_string("Username: ")
-	password = "D0gCat1Grilli0n33" #getpass("Password: ")
+	password = "" #getpass("Password: ")
 
 	try:
 		conn = pymysql.connect(
