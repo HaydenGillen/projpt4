@@ -4,78 +4,81 @@ from getpass import getpass
 from InputHelpers import *
 
 def generate_reward_member(conn):
-	try:
-		with conn.cursor() as cur:
-			sql_generate_reward_member = """
-				SELECT M.CustomerID, M.Email,
-					SUM(T.TotalPrice) AS MonthlyPurchases,
-					ROUND(SUM(T.TotalPrice)* 0.02, 2) AS RewardPoints
-				FROM Member M
-				JOIN `Transaction` T
-					ON M.CustomerID = T.BuysCustomerID
-				WHERE MONTH(T.PurchaseDate) = MONTH(CURRENT_DATE())
-					AND YEAR(T.PurchaseDate) = YEAR(CURRENT_DATE())
-				GROUP BY M.CustomerID, M.Email;
-				"""
-			cur.execute(sql_generate_reward_member)
-			results = cur.fetchall()
+    try:
+        with conn.cursor() as cur:
 
-			if not results:
-				print("No rewards to generate for members this month.")
-				return
+            sql = """
+                SELECT
+                    M.CustomerID,
+                    M.Email,
+                    SUM(T.TotalPrice) AS MonthlyPurchases,
+                    ROUND(SUM(T.TotalPrice) * 0.02, 2) AS RewardPoints
+                FROM Member M
+                JOIN `Transaction` T
+                    ON M.CustomerID = T.BuysCustomerID
+                WHERE MONTH(T.PurchaseDate) = MONTH(CURRENT_DATE())
+                AND YEAR(T.PurchaseDate) = YEAR(CURRENT_DATE())
+                GROUP BY M.CustomerID, M.Email;
+            """
 
-			for row in results:
-				customer_id, email, monthly_purchases, reward_points = row
+            cur.execute(sql)
+            results = cur.fetchall()
 
-				print("\n--------------------------------")
-				print(f"To: {email}")
-				print(f"Subject: MuskieCo Monthly Reward Points")
-				print()
-				print(f"Dear Customer #{customer_id},")
-				print(f"Thank you for shopping at MuskieCo!")
-				print(f"This month, you have made purchases totaling ${monthly_purchases:.2f}.")
-				print(f"You have earned {reward_points:.2f} reward points.")
-				print("We appreciate your loyalty and look forward to serving you again!")
-				print("--------------------------------\n")
+            if not results:
+                print("No member rewards this month.")
+                return
 
-	except pymysql.MySQLError as e:
-		print(f"\nCould not generate rewards for members: {e}")
+            for row in results:
+                customer_id, email, purchases, points = row
+
+                print("\n-----------------------------")
+                print("To:", email)
+                print("Subject: Monthly Reward Points")
+                print("Dear Customer #" + str(customer_id))
+                print("Monthly purchases: $" + str(purchases))
+                print("Reward points earned: " + str(points))
+                print("-----------------------------")
+
+    except pymysql.MySQLError as e:
+        print("Could not generate member rewards:", e)
 	
 def generate_reward_employee(conn):
-	try:
-		with conn.cursor() as cur:
-			sql_generate_reward_employee = """
-				SELECT S.StaffID, S.Name,
-					COUNT(M.CustomerID) AS TotalSignUps,
-					COUNT(M.CustomerID) * 25 as RewardAmount
-				FROM Staff S
-				JOIN Member M
-					ON S.StaffID = M.AssistsStaffID
-				WHERE QUARTER(M.SignUpDate) = QUARTER(CURRENT_DATE())
-					AND YEAR(M.SignUpDate) = YEAR(CURRENT_DATE())
-				GROUP BY S.StaffID, S.Name;
-				"""
-			cur.execute(sql_generate_reward_employee)
-			results = cur.fetchall()
+    try:
+        with conn.cursor() as cur:
 
-			if not results:
-				print("No rewards to generate for employees this quarter.")
-				return
+            sql = """
+                SELECT
+                    S.StaffID,
+                    S.Name,
+                    COUNT(M.CustomerID) AS TotalSignUps,
+                    COUNT(M.CustomerID) * 25 AS RewardAmount
+                FROM Staff S
+                JOIN Member M
+                    ON S.StaffID = M.AssistsStaffID
+                WHERE QUARTER(M.SignUpDate) = QUARTER(CURRENT_DATE())
+                AND YEAR(M.SignUpDate) = YEAR(CURRENT_DATE())
+                GROUP BY S.StaffID, S.Name;
+            """
 
-			for row in results:
-				staff_id, name, total_signups, reward_amount = row
+            cur.execute(sql)
+            results = cur.fetchall()
 
-				print("\n--------------------------------")
-				print(f"To: {name} (Staff ID: {staff_id})")
-				print(f"Subject: MuskieCo Quarterly Reward Checks")
-				print()
-				print(f"Dear {name},")
-				print(f"This quarter, you have assisted {total_signups} new member sign-ups.")
-				print(f"You have earned a reward of ${reward_amount:.2f}.")
-				print("Thank you for your hard work and dedication!")
-				print("--------------------------------\n")
-	except pymysql.MySQLError as e:
-		print(f"\nCould not generate rewards for employees: {e}")
+            if not results:
+                print("No employee rewards this quarter.")
+                return
+
+            for row in results:
+                staff_id, name, signups, amount = row
+
+                print("\n-----------------------------")
+                print("Employee:", name)
+                print("Staff ID:", staff_id)
+                print("Member signups:", signups)
+                print("Reward check: $" + str(amount))
+                print("-----------------------------")
+
+    except pymysql.MySQLError as e:
+        print("Could not generate employee rewards:", e)
 	
 def make_transaction(conn):
     try:

@@ -67,22 +67,56 @@ def remove_inventory(conn):
         print(f"\nCould not remove inventory (rolled back): {e}")
 	
 def search_inventory(conn):
-	try:
-		print("\nPlease enter the following information about the inventory to search.")
-		storeid = prompt_for_int("Store ID: ")
-		productid = prompt_for_int("Product ID: ")
+    try:
+        print("\nSearch inventory by:")
+        print("1. Product ID")
+        print("2. Product Name")
 
-		with conn.cursor() as cur:
-			sql_search_inventory = """
-				SELECT QuantityInStock FROM Merchandise
-				WHERE StoreID=%s AND ProductID=%s;
-				"""
-			cur.execute(sql_search_inventory, (storeid, productid))
-			result = cur.fetchone()
+        choice = prompt_for_int("Enter choice: ")
+        storeid = prompt_for_int("Store ID: ")
 
-			if result is None:
-				print("No inventory found for that product in the specified store.")
-			else:
-				print(f"Inventory found: {result[0]} items in stock.")
-	except pymysql.MySQLError as e:
-		print(f"\nCould not search for inventory: {e}")
+        with conn.cursor() as cur:
+
+            if choice == 1:
+                productid = prompt_for_int("Product ID: ")
+
+                sql = """
+                    SELECT P.Name, M.QuantityInStock
+                    FROM Merchandise M
+                    JOIN ProductName P
+                    ON M.ProductID = P.MerchProductID
+                    WHERE M.StoreID = %s
+                    AND M.ProductID = %s;
+                """
+
+                cur.execute(sql, (storeid, productid))
+
+            elif choice == 2:
+                product_name = prompt_for_string("Product Name: ")
+
+                sql = """
+                    SELECT P.Name, M.QuantityInStock
+                    FROM Merchandise M
+                    JOIN ProductName P
+                    ON M.ProductID = P.MerchProductID
+                    WHERE M.StoreID = %s
+                    AND P.Name LIKE %s;
+                """
+
+                cur.execute(sql, (storeid, "%" + product_name + "%"))
+
+            else:
+                print("Invalid choice.")
+                return
+
+            results = cur.fetchall()
+
+            if not results:
+                print("No inventory found.")
+            else:
+                for row in results:
+                    print("Product:", row[0])
+                    print("Quantity in stock:", row[1])
+
+    except pymysql.MySQLError as e:
+        print("Could not search inventory:", e)
