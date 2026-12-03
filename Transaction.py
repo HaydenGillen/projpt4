@@ -8,8 +8,8 @@ def generate_reward_member(conn):
 		with conn.cursor() as cur:
 			sql_generate_reward_member = """
 				SELECT M.CustomerID, M.Email,
-					SUM(T.TotalAmount) AS MonthlyPurchases,
-					ROUND(SUM(T.TotalPrice)* 0.02, 2) AS Reward Points
+					SUM(T.TotalPrice) AS MonthlyPurchases,
+					ROUND(SUM(T.TotalPrice)* 0.02, 2) AS RewardPoints
 				FROM Member M
 				JOIN `Transaction` T
 					ON M.CustomerID = T.BuysCustomerID
