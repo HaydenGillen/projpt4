@@ -120,13 +120,13 @@ def main():
 					#staff
 					choice = get_user_choice(EUDS_OPTIONS)
 					if choice == 0:
-						enter_staff_info(conn)
+						enter_staff_info()
 					elif choice == 1:
-						update_staff_info(conn)
+						update_staff_info()
 					elif choice == 2:
-						delete_staff_info(conn)
+						delete_staff_info()
 					elif choice == 3:
-						search_staff_info(conn)
+						search_staff_info()
 				
 			elif choice == 1:
 				choice = get_user_choice(INVENTORY_OPTIONS)
